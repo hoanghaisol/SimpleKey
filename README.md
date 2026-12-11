@@ -4,12 +4,25 @@ Bộ gõ tiếng Việt (Telex / VNI) tối giản cho macOS (InputMethodKit, Sw
 
 ## Cài đặt
 
-```bash
-./install.sh          # build + test + copy vào ~/Library/Input Methods + đăng ký
-```
+### 1. Tải về
 
-Sau đó: **System Settings → Keyboard → Input Sources → Edit… → +** → Vietnamese → **SimpleKey**
-(nếu chưa thấy: log out/in một lần). Tắt OpenKey trước khi dùng.
+**[⬇ Tải SimpleKey.dmg](https://github.com/hoanghaisol/SimpleKey/releases/latest/download/SimpleKey.dmg)** (macOS 13 trở lên, chip Apple và Intel)
+
+### 2. Cài
+
+1. Mở file `SimpleKey.dmg` vừa tải.
+2. **Chuột phải** vào `Install.command` → **Open** → **Open**.
+   - Nếu macOS báo *"cannot be opened"* hoặc *"Apple could not verify…"*: bấm **Done**, vào
+     **System Settings → Privacy & Security**, kéo xuống, bấm **Open Anyway** rồi mở lại `Install.command`.
+     (SimpleKey miễn phí, chưa đăng ký với Apple nên macOS hỏi lần đầu.)
+3. Cửa sổ Terminal hiện **Done** là xong, đóng nó lại.
+
+### 3. Bật bộ gõ
+
+**System Settings → Keyboard → Input Sources → Edit… → +** → **Vietnamese** → **SimpleKey** → **Add**.
+
+Chưa thấy SimpleKey trong danh sách? Log out rồi log in lại một lần.
+Đang dùng OpenKey / EVKey / Unikey thì tắt chúng đi trước.
 
 ## Dùng
 
@@ -22,6 +35,14 @@ Sau đó: **System Settings → Keyboard → Input Sources → Edit… → +** �
 - Dấu đặt tự động đúng chỗ dù gõ lúc nào: `khusyeen` → `khuyến`.
 - Từ không phải tiếng Việt giữ nguyên: `class`, `windows`, `facebook`.
 
+## Gỡ cài đặt
+
+Xoá SimpleKey khỏi **Input Sources** (chọn rồi bấm **−**), sau đó chạy trong Terminal:
+
+```bash
+pkill -x SimpleKey; rm -rf ~/Library/Input\ Methods/SimpleKey.app
+```
+
 ## Vì sao không lỗi như OpenKey
 
 - **Ô password / KeePass**: OpenKey dùng CGEventTap, bị macOS chặn toàn hệ thống khi bất kỳ app nào bật
@@ -31,15 +52,20 @@ Sau đó: **System Settings → Keyboard → Input Sources → Edit… → +** �
   con trỏ. SimpleKey dùng marked text (chữ gạch chân khi đang gõ) do hệ thống quản lý; click chỗ khác thì
   từ được chốt, không bao giờ lệch.
 
+## Build từ source
+
+Chỉ cần Command Line Tools (`xcode-select --install`), không cần Xcode.
+
+```bash
+./install.sh          # build + test + copy vào ~/Library/Input Methods + đăng ký
+./release.sh          # đóng gói dist/SimpleKey.dmg (universal arm64 + x86_64)
+```
+
+Phát hành: `gh release create v1.0 dist/SimpleKey.dmg --title "SimpleKey 1.0" --notes "…"`
+
 ## Cấu trúc
 
 - `Sources/TelexEngine.swift` — engine Telex/VNI + luật chính tả, đặt dấu (thuần logic, có test)
 - `Sources/InputController.swift` — nối engine với IMK
 - `Sources/AppState.swift` — trạng thái V/E, hotkey, menu bar
 - `Tests/main.swift` — test engine (`./build.sh` tự chạy)
-
-## Gỡ
-
-```bash
-pkill -x SimpleKey; rm -rf ~/Library/Input\ Methods/SimpleKey.app
-```
